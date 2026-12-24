@@ -9,7 +9,7 @@ from state import BugReportState
 
 def get_llm():
     return ChatGroq(
-        model="openai/gpt-oss-120b",
+        model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
         temperature=0.2,
         max_retries=2,
     )
