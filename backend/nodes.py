@@ -1,10 +1,11 @@
-
 import json
+import os
 import re
 
 from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, SystemMessage
-from state import BugReportState
+
+from .state import BugReportState
 
 
 def get_llm():
@@ -22,20 +23,16 @@ def ask_json(system_prompt: str, user_prompt: str) -> dict:
     ])
 
     content = response.content
-
     if not isinstance(content, str):
         content = str(content)
 
-    # Extract JSON even if the model wraps it in Markdown.
     match = re.search(r"\{.*\}", content, re.DOTALL)
-
     if not match:
         raise ValueError("AI did not return valid JSON.")
 
     return json.loads(match.group(0))
 
 
-# NODE 1: Analyze the bug
 def bug_analysis_node(state: BugReportState) -> dict:
     data = ask_json(
         """
@@ -47,7 +44,6 @@ def bug_analysis_node(state: BugReportState) -> dict:
         """,
         state["bug_description"],
     )
-
     return {
         "bug_title": data["bug_title"],
         "affected_feature": data["affected_feature"],
@@ -55,14 +51,12 @@ def bug_analysis_node(state: BugReportState) -> dict:
     }
 
 
-# NODE 2: Detect severity
 def severity_detection_node(state: BugReportState) -> dict:
     data = ask_json(
         """
         You are a software QA severity classifier.
         Classify the bug using only these labels:
         Critical, High, Medium, Low.
-
         Consider impact, affected functionality, and scope.
         Do not assume facts that are not in the description.
         Return only JSON with keys severity and severity_reason.
@@ -76,7 +70,6 @@ def severity_detection_node(state: BugReportState) -> dict:
     )
 
     severity = str(data["severity"]).strip().title()
-
     if severity not in {"Critical", "High", "Medium", "Low"}:
         severity = "Medium"
 
@@ -86,7 +79,6 @@ def severity_detection_node(state: BugReportState) -> dict:
     }
 
 
-# NODE 3: Suggest possible root causes
 def root_cause_node(state: BugReportState) -> dict:
     data = ask_json(
         """
@@ -105,14 +97,12 @@ def root_cause_node(state: BugReportState) -> dict:
     )
 
     causes = data.get("possible_causes", [])
-
     if not isinstance(causes, list):
         causes = [str(causes)]
 
     return {"possible_causes": [str(cause) for cause in causes[:4]]}
 
 
-# NODE 4: Format the final bug report
 def format_report_node(state: BugReportState) -> dict:
     report = f"""
 # Bug Report
