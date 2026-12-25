@@ -5,7 +5,7 @@
 // BUGLENS AI - CONFIGURATION
 // ============================================
 
-const API_URL = "/analyze";
+const API_URL = "http://127.0.0.1:8000/analyze";
 
 // ============================================
 // DOM ELEMENTS
@@ -264,7 +264,7 @@ bugForm.addEventListener("submit", async (event) => {
         if (error instanceof TypeError) {
             showError(
                 "Unable to connect to the backend. Start FastAPI at " +
-                "and check your connection. If the issue continues, the API may be unavailable."
+                "http://127.0.0.1:8000 and check your network connection."
             );
         } else {
             showError(
@@ -364,27 +364,9 @@ downloadBtn.addEventListener("click", () => {
 // INITIALIZE APPLICATION
 // ============================================
 
-async function checkApiHealth() {
-    const status = document.querySelector(".system-status");
-    if (!status) return;
-
-    try {
-        const response = await fetch("/health", {
-            headers: { "Accept": "application/json" }
-        });
-        if (!response.ok) throw new Error("API unavailable");
-        status.innerHTML = '<span class="status-dot"></span> API ONLINE';
-        status.setAttribute("aria-label", "API connection online");
-    } catch {
-        status.innerHTML = '<span class="status-dot offline"></span> API OFFLINE';
-        status.setAttribute("aria-label", "API connection offline");
-    }
-}
-
 updateCharacterCount();
 hideError();
 setLoading(false);
 setWorkflowStep(1);
-checkApiHealth();
 
 console.log("BugLens AI initialized successfully.");
