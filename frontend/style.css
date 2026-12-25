@@ -1079,3 +1079,93 @@ footer {
         flex-direction: column;
     }
 }
+
+
+/* Final polish: refined depth, interaction feedback, and responsive rhythm */
+body {
+    background:
+        radial-gradient(ellipse at 78% 8%, rgba(83, 104, 210, .09), transparent 32%),
+        radial-gradient(ellipse at 20% 48%, rgba(55, 202, 195, .045), transparent 36%),
+        var(--bg);
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.panel,
+.workflow,
+.result-card {
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .12);
+}
+
+.panel {
+    background: linear-gradient(145deg, rgba(18, 27, 47, .98), rgba(13, 20, 36, .98));
+}
+
+textarea {
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+textarea:focus {
+    border-color: rgba(82, 226, 224, .7);
+    background: #0d1729;
+    box-shadow: 0 0 0 4px rgba(82, 226, 224, .08);
+}
+
+.btn {
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.btn.primary {
+    background: linear-gradient(110deg, #7164e9, #4e8fe7);
+    box-shadow: 0 8px 22px rgba(102, 111, 224, .2);
+}
+
+.btn.primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(102, 111, 224, .3);
+}
+
+.btn.secondary:hover:not(:disabled) {
+    border-color: rgba(82, 226, 224, .55);
+    background: #18243b;
+}
+
+.result-card {
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+
+.result-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(139, 124, 255, .42);
+}
+
+.system-status {
+    white-space: nowrap;
+}
+
+.status-dot.offline {
+    background: var(--red);
+    box-shadow: 0 0 10px #ff6b8360;
+}
+
+::selection {
+    color: #08111d;
+    background: rgba(82, 226, 224, .8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
