@@ -3,6 +3,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -67,5 +68,5 @@ def analyze_bug(request: BugRequest):
         ) from exc
 
 
-# Vercel serves these assets through its frontend/CDN integration.
-app.frontend("/", directory=str(BASE_DIR / "frontend"))
+# Serve the frontend from the same FastAPI function. Keep this mount last so /health and /analyze take priority.
+app.mount("/", StaticFiles(directory=str(BASE_DIR / "frontend"), html=True), name="frontend")
