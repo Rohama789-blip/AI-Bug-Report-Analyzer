@@ -136,6 +136,19 @@ credentials, nothing happens and the dashboard does not open.
 
 BugLens AI returns a structured diagnostic report containing the bug title, affected feature, issue summary, severity, severity reason, possible causes, and formatted report.
 
+## 🚀 Deploy on Vercel
+
+BugLens AI is configured as a full-stack FastAPI application on Vercel. The frontend is served from `frontend/`, and the `/analyze` and `/health` API routes run in the same deployment.
+
+1. Import this GitHub repository into Vercel and keep the project root at the repository root.
+2. Add `GROQ_API_KEY` in **Project Settings → Environment Variables** for Production (and Preview if needed).
+3. Optionally add `GROQ_MODEL` with `openai/gpt-oss-120b` as its value.
+4. Redeploy after adding or changing environment variables.
+
+`LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, and `LANGSMITH_PROJECT` are optional; they are only needed if you want LangSmith tracing. Never commit API keys to GitHub.
+
+The frontend calls `/analyze` on the same origin, so no separate backend URL is required.
+
 ## 🔮 Future Improvements
 
 - AI-generated bug fix suggestions
