@@ -1,7 +1,8 @@
+
 from langgraph.graph import StateGraph, START, END
 
-from .state import BugReportState
-from .nodes import (
+from state import BugReportState
+from nodes import (
     bug_analysis_node,
     severity_detection_node,
     root_cause_node,
@@ -26,4 +27,5 @@ def build_bug_report_graph():
     return workflow.compile()
 
 
+# This variable is imported by main.py
 bug_report_graph = build_bug_report_graph()
