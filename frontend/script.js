@@ -5,7 +5,7 @@
 // BUGLENS AI - CONFIGURATION
 // ============================================
 
-const API_URL = "http://127.0.0.1:8000/analyze";
+const API_URL = "/analyze";
 
 // ============================================
 // DOM ELEMENTS
@@ -264,7 +264,7 @@ bugForm.addEventListener("submit", async (event) => {
         if (error instanceof TypeError) {
             showError(
                 "Unable to connect to the backend. Start FastAPI at " +
-                "http://127.0.0.1:8000 and check your network connection."
+                "and check your connection. If the issue continues, the API may be unavailable."
             );
         } else {
             showError(
