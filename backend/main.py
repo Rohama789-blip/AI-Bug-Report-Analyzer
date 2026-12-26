@@ -4,9 +4,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
 load_dotenv(BASE_DIR / ".env")
 
 from graph import bug_report_graph
@@ -33,9 +36,9 @@ class BugRequest(BaseModel):
     )
 
 
-@app.get("/")
-def home():
-    return {"message": "BugLens AI API is running", "docs": "/docs"}
+@app.get("/", include_in_schema=False)
+def frontend():
+    return FileResponse(FRONTEND_DIR / "index.html")
 
 
 @app.get("/health")
@@ -72,3 +75,7 @@ def analyze_bug(request: BugRequest):
             status_code=500,
             detail="Bug analysis failed. Verify the Groq configuration and try again.",
         )
+
+
+# Serve the existing frontend from the same FastAPI deployment.
+app.mount("/", StaticFiles(directory=FRONTEND_DIR), name="frontend")
