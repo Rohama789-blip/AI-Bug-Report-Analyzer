@@ -1,4 +1,4 @@
-
+import os
 import json
 import re
 
@@ -9,7 +9,7 @@ from state import BugReportState
 
 def get_llm():
     return ChatGroq(
-        model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+        model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
         temperature=0.2,
         max_retries=2,
     )
@@ -22,20 +22,16 @@ def ask_json(system_prompt: str, user_prompt: str) -> dict:
     ])
 
     content = response.content
-
     if not isinstance(content, str):
         content = str(content)
 
-    # Extract JSON even if the model wraps it in Markdown.
     match = re.search(r"\{.*\}", content, re.DOTALL)
-
     if not match:
         raise ValueError("AI did not return valid JSON.")
 
     return json.loads(match.group(0))
 
 
-# NODE 1: Analyze the bug
 def bug_analysis_node(state: BugReportState) -> dict:
     data = ask_json(
         """
@@ -47,7 +43,6 @@ def bug_analysis_node(state: BugReportState) -> dict:
         """,
         state["bug_description"],
     )
-
     return {
         "bug_title": data["bug_title"],
         "affected_feature": data["affected_feature"],
@@ -55,14 +50,12 @@ def bug_analysis_node(state: BugReportState) -> dict:
     }
 
 
-# NODE 2: Detect severity
 def severity_detection_node(state: BugReportState) -> dict:
     data = ask_json(
         """
         You are a software QA severity classifier.
         Classify the bug using only these labels:
         Critical, High, Medium, Low.
-
         Consider impact, affected functionality, and scope.
         Do not assume facts that are not in the description.
         Return only JSON with keys severity and severity_reason.
@@ -75,18 +68,16 @@ def severity_detection_node(state: BugReportState) -> dict:
         """,
     )
 
-    severity = str(data["severity"]).strip().title()
-
+    severity = str(data.get("severity", "Medium")).strip().title()
     if severity not in {"Critical", "High", "Medium", "Low"}:
         severity = "Medium"
 
     return {
         "severity": severity,
-        "severity_reason": data["severity_reason"],
+        "severity_reason": data.get("severity_reason", ""),
     }
 
 
-# NODE 3: Suggest possible root causes
 def root_cause_node(state: BugReportState) -> dict:
     data = ask_json(
         """
@@ -105,14 +96,12 @@ def root_cause_node(state: BugReportState) -> dict:
     )
 
     causes = data.get("possible_causes", [])
-
     if not isinstance(causes, list):
         causes = [str(causes)]
 
     return {"possible_causes": [str(cause) for cause in causes[:4]]}
 
 
-# NODE 4: Format the final bug report
 def format_report_node(state: BugReportState) -> dict:
     report = f"""
 # Bug Report
@@ -136,5 +125,4 @@ def format_report_node(state: BugReportState) -> dict:
 """ + "\n".join(
         f"- {cause}" for cause in state.get("possible_causes", [])
     )
-
     return {"formatted_report": report.strip()}
